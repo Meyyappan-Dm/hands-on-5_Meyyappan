@@ -1,0 +1,89 @@
+<template>
+  <div class="page-container">
+    <h2>Available Courses</h2>
+
+    <!-- Step 111: Search input bound to ref with v-model -->
+    <input
+      type="text"
+      placeholder="Search by course name or code..."
+      v-model="searchTerm"
+      class="search-input"
+    />
+
+    <!-- Step 110 & 111: Render filtered list using v-for with computed property -->
+    <div v-if="filteredCourses.length > 0" class="grid">
+      <CourseCard
+        v-for="course in filteredCourses"
+        :key="course.id"
+        :id="course.id"
+        :name="course.name"
+        :code="course.code"
+        :credits="course.credits"
+        :grade="course.grade"
+        @enroll="handleEnroll(course)"
+      />
+    </div>
+
+    <p v-else class="empty-message">No courses found matching "{{ searchTerm }}".</p>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted } from 'vue';
+import CourseCard from '../components/CourseCard.vue';
+import { useEnrollmentStore } from '../stores/enrollment';
+
+const courses = ref([]);
+const searchTerm = ref('');
+const enrollmentStore = useEnrollmentStore();
+
+// Step 109: Initialize array in onMounted lifecycle hook
+onMounted(async () => {
+  try {
+    const res = await fetch('https://jsonplaceholder.typicode.com/posts?_limit=5');
+    const data = await res.json();
+    courses.value = data.map((post, index) => ({
+      id: post.id,
+      name: post.title.slice(0, 22),
+      code: `CS10${index + 1}`,
+      credits: 3 + (index % 2),
+      grade: 'A',
+      description: post.body
+    }));
+  } catch (err) {
+    console.error('Failed to load courses', err);
+  }
+});
+
+// Step 111: Cached computed property for search filtering
+const filteredCourses = computed(() => {
+  return courses.value.filter(
+    (c) =>
+      c.name.toLowerCase().includes(searchTerm.value.toLowerCase()) ||
+      c.code.toLowerCase().includes(searchTerm.value.toLowerCase())
+  );
+});
+
+// Step 118: Enroll course via Pinia action
+const handleEnroll = (course) => {
+  enrollmentStore.enroll(course);
+};
+</script>
+
+<style scoped>
+.page-container { background: #fff; padding: 2rem; border-radius: 8px; }
+.search-input {
+  width: 100%;
+  padding: 0.6rem;
+  margin-bottom: 1.5rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  box-sizing: border-box;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+.empty-message { text-align: center; color: #64748b; padding: 2rem 0; }
+</style>

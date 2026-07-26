@@ -1,0 +1,113 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
+import { CourseService } from '../../services/course.service';
+import { Course } from '../../models/course.model';
+import { CourseCardComponent } from '../course-card/course-card.component';
+
+@Component({
+  selector: 'app-course-list',
+  standalone: true,
+  imports: [CommonModule, FormsModule, CourseCardComponent],
+  template: `
+    <div class="list-container">
+      <h2>Available Courses</h2>
+
+      <!-- Step 94: Two-Way Data Binding with [(ngModel)] -->
+      <input
+        type="text"
+        placeholder="Search courses by name or code..."
+        [(ngModel)]="searchTerm"
+        class="search-input"
+      />
+
+      <!-- Step 100: Loading Spinner -->
+      <div *ngIf="loading" class="spinner">
+        Loading courses...
+      </div>
+
+      <!-- Step 93 & 95: Filtered rendering with *ngFor and trackBy -->
+      <div *ngIf="!loading" class="grid">
+        <app-course-card
+          *ngFor="let course of filteredCourses; trackBy: trackByCourseId"
+          [name]="course.name"
+          [code]="course.code"
+          [credits]="course.credits"
+          [grade]="course.grade"
+        ></app-course-card>
+      </div>
+
+      <!-- Step 95: Empty State message using *ngIf -->
+      <div *ngIf="!loading && filteredCourses.length === 0" class="no-results">
+        No courses found matching "{{ searchTerm }}".
+      </div>
+    </div>
+  `,
+  styles: [`
+    .list-container { padding: 1rem 0; }
+    .search-input {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin-bottom: 1.5rem;
+      box-sizing: border-box;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+    .spinner, .no-results {
+      padding: 2rem;
+      text-align: center;
+      color: #64748b;
+      font-size: 1.1rem;
+    }
+  `]
+})
+export class CourseListComponent implements OnInit, OnDestroy {
+  courses: Course[] = [];
+  searchTerm: string = '';
+  loading: boolean = true;
+  private courseSub!: Subscription;
+
+  // Step 98: Inject CourseService via constructor
+  constructor(private courseService: CourseService) {}
+
+  // Step 99 & 100: Subscribe to Observable on Init
+  ngOnInit(): void {
+    this.loading = true;
+    this.courseSub = this.courseService.getCourses().subscribe({
+      next: (data) => {
+        this.courses = data;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Error fetching courses:', err);
+        this.loading = false;
+      }
+    });
+  }
+
+  // Getters for live filtering
+  get filteredCourses(): Course[] {
+    return this.courses.filter(course =>
+      course.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+      course.code.toLowerCase().includes(this.searchTerm.toLowerCase())
+    );
+  }
+
+  // TrackBy function for list optimization
+  trackByCourseId(index: number, course: Course): number {
+    return course.id;
+  }
+
+  // Cleanup subscription to prevent memory leaks
+  ngOnDestroy(): void {
+    if (this.courseSub) {
+      this.courseSub.unsubscribe();
+    }
+  }
+}

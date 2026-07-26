@@ -1,0 +1,43 @@
+<template>
+  <header class="header">
+    <div class="logo">Course Portal</div>
+    <nav class="nav">
+      <RouterLink to="/" class="nav-link">Home</RouterLink>
+      <RouterLink to="/courses" class="nav-link">Courses</RouterLink>
+      <RouterLink to="/profile" class="nav-link">Profile</RouterLink>
+    </nav>
+    <div class="badge">
+      Enrolled: {{ enrollmentStore.enrolledCourses.length }}
+    </div>
+  </header>
+</template>
+
+<script setup>
+import { RouterLink } from 'vue-router';
+import { useEnrollmentStore } from '../stores/enrollment';
+
+// Step 120: Consume Pinia store reactively
+const enrollmentStore = useEnrollmentStore();
+</script>
+
+<style scoped>
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #1e293b;
+  color: #fff;
+  padding: 1rem 2rem;
+}
+.logo { font-weight: bold; font-size: 1.25rem; }
+.nav { display: flex; gap: 1.5rem; }
+.nav-link { color: #94a3b8; text-decoration: none; font-weight: 500; }
+.router-link-active { color: #38bdf8; font-weight: bold; }
+.badge {
+  background-color: #0284c7;
+  padding: 0.4rem 0.8rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+</style>

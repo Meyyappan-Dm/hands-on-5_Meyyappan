@@ -1,0 +1,56 @@
+<template>
+  <div class="page-container">
+    <h2>Student Profile</h2>
+    <p><strong>Name:</strong> Jane Doe</p>
+    <p><strong>Email:</strong> jane.doe@example.com</p>
+
+    <hr />
+
+    <!-- Step 119: Render enrolled courses and summary getter -->
+    <h3>Enrolled Courses ({{ enrollmentStore.enrolledCourses.length }})</h3>
+    <p class="summary"><strong>Total Credits Accumulated:</strong> {{ enrollmentStore.totalCredits }}</p>
+
+    <div v-if="enrollmentStore.enrolledCourses.length > 0" class="list">
+      <div v-for="c in enrollmentStore.enrolledCourses" :key="c.id" class="item">
+        <div>
+          <strong>{{ c.name }}</strong> <span class="code">({{ c.code }})</span> - {{ c.credits }} Credits
+        </div>
+        <button @click="enrollmentStore.unenroll(c.id)" class="btn-remove">Remove</button>
+      </div>
+    </div>
+    <p v-else class="empty">You are not currently enrolled in any courses.</p>
+  </div>
+</template>
+
+<script setup>
+import { useEnrollmentStore } from '../stores/enrollment';
+
+// Step 119: Access Pinia store instance
+const enrollmentStore = useEnrollmentStore();
+</script>
+
+<style scoped>
+.page-container { background: #fff; padding: 2rem; border-radius: 8px; }
+.summary { background-color: #f0f9ff; color: #0369a1; padding: 0.75rem; border-radius: 6px; }
+.list { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background-color: #f8fafc;
+}
+.code { color: #64748b; }
+.btn-remove {
+  background-color: #ef4444;
+  color: white;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.empty { color: #64748b; margin-top: 1rem; }
+</style>

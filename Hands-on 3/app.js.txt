@@ -1,0 +1,120 @@
+// Task 1 (Step 30): Import array using ES6 import
+import { courses } from './data.js';
+
+// ==========================================
+// TASK 1: ES6+ SYNTAX PRACTICE
+// ==========================================
+
+// Step 30: Destructuring in a loop
+console.log('--- Course List (Destructured) ---');
+courses.forEach((course) => {
+  const { name, credits } = course;
+  console.log(`Course: ${name}, Credits: ${credits}`);
+});
+
+// Step 31: Array.map() with template literals
+const formattedCourses = courses.map(
+  ({ code, name, credits }) => `${code} — ${name} (${credits} credits)`
+);
+console.log('Formatted Array:', formattedCourses);
+
+// Step 32: Array.filter() for courses with credits >= 4
+const highCreditCourses = courses.filter((c) => c.credits >= 4);
+console.log('Courses with >= 4 credits count:', highCreditCourses.length);
+
+// Step 33: Array.reduce() to calculate total credits
+const calculateTotalCredits = (items) =>
+  items.reduce((sum, item) => sum + item.credits, 0);
+
+console.log('Total Enrolled Credits:', calculateTotalCredits(courses));
+
+
+// ==========================================
+// TASK 2 & 3: DOM SELECTION & RENDER ENGINE
+// ==========================================
+
+// Element Selections
+const gridContainer = document.querySelector('.course-grid');
+const totalCreditsEl = document.querySelector('#total-credits-summary');
+const searchInput = document.querySelector('#search-input');
+const sortBtn = document.querySelector('#sort-btn');
+
+// Keep local mutable state for filter/sort operations
+let displayedCourses = [...courses];
+
+// Step 37 & 38: Function to render course cards using DocumentFragment for performance
+const renderCourses = (coursesToRender) => {
+  // Clear existing cards
+  gridContainer.innerHTML = '';
+
+  if (coursesToRender.length === 0) {
+    gridContainer.innerHTML = '<p class="no-results">No matching courses found.</p>';
+    totalCreditsEl.textContent = 'Total Credits: 0';
+    return;
+  }
+
+  // Create DocumentFragment to batch DOM inserts
+  const fragment = document.createDocumentFragment();
+
+  coursesToRender.forEach(({ id, name, code, credits, grade }) => {
+    const article = document.createElement('article');
+    article.className = 'course-card';
+    article.dataset.id = id;
+    article.dataset.name = name;
+    article.dataset.grade = grade;
+
+    // Build inner template literal
+    article.innerHTML = `
+      <h3>${name}</h3>
+      <p><strong>Code:</strong> ${code}</p>
+      <span class="credits-badge">${credits} Credits</span>
+    `;
+
+    fragment.appendChild(article);
+  });
+
+  // Single DOM update
+  gridContainer.appendChild(fragment);
+
+  // Step 39: Update total credits dynamically
+  const currentTotal = calculateTotalCredits(coursesToRender);
+  totalCreditsEl.textContent = `Total Credits Enrolled: ${currentTotal}`;
+};
+
+
+// ==========================================
+// TASK 3: INTERACTIVITY & EVENT LISTENERS
+// ==========================================
+
+// Step 41: Input Event Listener for dynamic search filtering
+searchInput.addEventListener('input', (e) => {
+  const searchTerm = e.target.value.toLowerCase().trim();
+  
+  displayedCourses = courses.filter((course) =>
+    course.name.toLowerCase().includes(searchTerm) ||
+    course.code.toLowerCase().includes(searchTerm)
+  );
+
+  renderCourses(displayedCourses);
+});
+
+// Step 42: Sort by credits descending
+sortBtn.addEventListener('click', () => {
+  displayedCourses.sort((a, b) => b.credits - a.credits);
+  renderCourses(displayedCourses);
+});
+
+// Step 43 & 44: Event Delegation on the container element
+gridContainer.addEventListener('click', (event) => {
+  // Find closest course card clicked
+  const card = event.target.closest('.course-card');
+
+  if (card) {
+    const { name, grade } = card.dataset;
+    alert(`Course Details:\nName: ${name}\nTarget Grade: ${grade}`);
+  }
+});
+
+
+// Initial render on page load
+renderCourses(displayedCourses);

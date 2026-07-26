@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal - Async & Data Fetching</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Step 55: Axios CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="site-title">Student Portal</div>
+  </header>
+
+  <main>
+    <!-- Course Section -->
+    <section id="courses">
+      <h2>Enrolled Courses</h2>
+      
+      <!-- Loading Indicator -->
+      <div id="course-loader" class="loader">Loading courses...</div>
+
+      <!-- Course Cards Container -->
+      <div id="course-grid" class="course-grid"></div>
+    </section>
+
+    <!-- Notifications Section (API Posts) -->
+    <section id="notifications">
+      <h2>Portal Notifications</h2>
+
+      <!-- Status Indicator (Loading Spinner / Error Message) -->
+      <div id="notification-status"></div>
+
+      <!-- Retry Container -->
+      <div id="retry-container" style="display: none;">
+        <button id="retry-btn" class="btn-retry">Retry Fetching</button>
+      </div>
+
+      <!-- Notifications Grid Container -->
+      <div id="notification-grid" class="notification-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Digital Nurture 5.0. All rights reserved.</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

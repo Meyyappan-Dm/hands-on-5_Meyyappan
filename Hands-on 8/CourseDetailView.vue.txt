@@ -1,0 +1,69 @@
+<template>
+  <div class="page-container">
+    <button @click="router.back()" class="btn-back">&larr; Back to Courses</button>
+
+    <div v-if="course" class="details">
+      <h2>{{ course.name }}</h2>
+      <p><strong>Code:</strong> {{ course.code }}</p>
+      <p><strong>Credits:</strong> {{ course.credits }}</p>
+      <hr />
+      <p class="description">{{ course.description }}</p>
+
+      <button @click="handleEnroll" class="btn-enroll">Enroll & View Profile</button>
+    </div>
+    <p v-else>Loading course details...</p>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useEnrollmentStore } from '../stores/enrollment';
+
+const route = useRoute();
+const router = useRouter();
+const enrollmentStore = useEnrollmentStore();
+
+const course = ref(null);
+
+onMounted(async () => {
+  // Step 114: Access route parameter using useRoute()
+  const courseId = route.params.id;
+  try {
+    const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${courseId}`);
+    const data = await res.json();
+    course.value = {
+      id: data.id,
+      name: data.title,
+      code: `CS10${data.id}`,
+      credits: 4,
+      description: data.body
+    };
+  } catch (err) {
+    console.error('Failed to load course details', err);
+  }
+});
+
+const handleEnroll = () => {
+  if (course.value) {
+    enrollmentStore.enroll(course.value);
+    // Step 115: Programmatic navigation to /profile
+    router.push('/profile');
+  }
+};
+</script>
+
+<style scoped>
+.page-container { background: #fff; padding: 2rem; border-radius: 8px; }
+.btn-back { background: none; border: none; color: #0284c7; cursor: pointer; margin-bottom: 1rem; }
+.description { line-height: 1.6; color: #475569; margin: 1rem 0; }
+.btn-enroll {
+  background-color: #0284c7;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+</style>

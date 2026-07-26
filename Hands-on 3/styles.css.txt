@@ -1,0 +1,249 @@
+/* ==========================================
+   1. CSS RESET & VARIABLES
+   ========================================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f4f6f9;
+  color: #1e293b;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* ==========================================
+   2. MOBILE-FIRST BASE STYLES (<768px)
+   ========================================== */
+
+/* Header & Nav */
+header {
+  background-color: #0f172a;
+  color: #ffffff;
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Fluid Typography using clamp() */
+.site-title {
+  font-size: clamp(1.25rem, 3vw, 2.25rem);
+  font-weight: bold;
+}
+
+/* Hide navigation by default on mobile, show hamburger icon */
+header nav {
+  display: none;
+}
+
+.hamburger {
+  display: block;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #cbd5e1;
+}
+
+/* Hero Section (Vertical Flex Column) */
+#hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  min-height: 40vh; /* Viewport Height Unit */
+}
+
+#hero h1 {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  margin-bottom: 0.75rem;
+  color: #0f172a;
+}
+
+#hero p {
+  font-size: 1rem;
+  color: #64748b;
+  max-width: 600px;
+  margin-bottom: 1.5rem;
+}
+
+.btn-hero {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: #0284c7;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.btn-hero:hover {
+  background-color: #0369a1;
+}
+
+/* Student Stats Bar (Flexbox) */
+#stats-bar {
+  display: flex;
+  flex-direction: column; /* Stack vertically on small screens */
+  gap: 1rem;
+  background-color: #0284c7;
+  color: #ffffff;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #e0f2fe;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+/* Courses Section & Grid Layout */
+#courses {
+  padding: 2rem 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+#courses h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1.25rem;
+  color: #0f172a;
+}
+
+/* Responsive CSS Grid with auto-fit and minmax */
+.course-grid {
+  display: grid;
+  grid-template-columns: 1fr; /* Single column on mobile */
+  gap: 1.5rem;
+}
+
+.course-card {
+  background-color: #ffffff;
+  padding: 1.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 220px;
+  align-self: stretch; /* Stretch to fill grid cell height */
+}
+
+.course-card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0.5rem;
+  color: #0f172a;
+}
+
+.course-card p {
+  color: #475569;
+  font-size: 0.95rem;
+  margin-bottom: 1.25rem;
+}
+
+.credits-badge {
+  display: inline-block;
+  align-self: flex-start;
+  background-color: #e0f2fe;
+  color: #0369a1;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  background-color: #0f172a;
+  color: #94a3b8;
+  font-size: 0.875rem;
+}
+
+/* ==========================================
+   3. TABLET BREAKPOINT (min-width: 768px)
+   ========================================== */
+@media (min-width: 768px) {
+  /* Show full nav, hide hamburger */
+  .hamburger {
+    display: none;
+  }
+
+  header nav {
+    display: block;
+  }
+
+  header nav ul {
+    list-style: none;
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  header nav ul li a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+
+  header nav ul li a:hover {
+    color: #38bdf8;
+  }
+
+  /* Horizontal Stats Bar */
+  #stats-bar {
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    padding: 1.5rem 2rem;
+  }
+
+  /* 2-Column Grid for Course Cards */
+  .course-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ==========================================
+   4. DESKTOP BREAKPOINT (min-width: 1024px)
+   ========================================== */
+@media (min-width: 1024px) {
+  #hero {
+    padding: 5rem 2rem;
+  }
+
+  /* 3-Column Grid using auto-fit minmax strategy */
+  .course-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}

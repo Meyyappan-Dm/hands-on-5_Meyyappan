@@ -1,0 +1,39 @@
+import axios from 'axios';
+
+// Step 138: Single Axios instance with base configuration
+const apiClient = axios.create({
+  baseURL: 'https://jsonplaceholder.typicode.com',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  timeout: 10000 // 10-second timeout
+});
+
+// Step 141: Request Interceptor attaching Authorization header
+apiClient.interceptors.request.use(
+  (config) => {
+    // Hardcoded mock bearer token
+    const mockToken = 'mock_jwt_token_1234567890';
+    config.headers.Authorization = `Bearer ${mockToken}`;
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Step 140: Response Interceptor for unwrapping data and standardizing errors
+apiClient.interceptors.response.use(
+  (response) => {
+    // Return response.data directly so components don't deal with Axios wrappers
+    return response.data;
+  },
+  (error) => {
+    // Standardised error handling object
+    const customError = {
+      message: error.response?.data?.message || error.message || 'An unexpected error occurred.',
+      statusCode: error.response?.status || 500
+    };
+    return Promise.reject(customError);
+  }
+);
+
+export default apiClient;

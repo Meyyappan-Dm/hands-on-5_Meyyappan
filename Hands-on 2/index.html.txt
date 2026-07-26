@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal - Digital Nurture 5.0</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header>
+    <div class="site-title">Student Portal</div>
+    
+    <!-- Mobile Hamburger Placeholder -->
+    <div class="hamburger">&#9776;</div>
+
+    <!-- Navigation Bar -->
+    <nav>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#courses">Courses</a></li>
+        <li><a href="#profile">Profile</a></li>
+        <li><a href="#grades">Grades</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Main Content Area -->
+  <main>
+    <!-- Hero Section -->
+    <section id="hero">
+      <h1>Welcome to the Student Portal</h1>
+      <p>Access your enrolled modules, track academic progress, and manage your course profile all in one place.</p>
+      <button type="button" class="btn-hero">Explore Courses</button>
+    </section>
+
+    <!-- Student Stats Bar (Flexbox Row) -->
+    <section id="stats-bar">
+      <div class="stat-item">
+        <span class="stat-label">Courses Enrolled</span>
+        <span class="stat-value">5</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">GPA</span>
+        <span class="stat-value">3.8</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Semester</span>
+        <span class="stat-value">6</span>
+      </div>
+    </section>
+
+    <!-- Courses Section -->
+    <section id="courses">
+      <h2>Available Courses</h2>
+      
+      <!-- Grid Container -->
+      <div class="course-grid">
+        <article class="course-card">
+          <h3>Web Development Fundamentals</h3>
+          <p>Learn core web technologies including HTML5 semantic structure, CSS styling, and standard document markup.</p>
+          <span class="credits-badge">3 Credits</span>
+        </article>
+
+        <article class="course-card">
+          <h3>Frontend Frameworks</h3>
+          <p>Master modern single-page applications using declarative UI rendering, components, and state management.</p>
+          <span class="credits-badge">4 Credits</span>
+        </article>
+
+        <article class="course-card">
+          <h3>Database Systems</h3>
+          <p>Explore relational database design, schema normalization, SQL querying, and persistent data operations.</p>
+          <span class="credits-badge">3 Credits</span>
+        </article>
+
+        <!-- Added Cards for Task 2 -->
+        <article class="course-card">
+          <h3>Data Structures & Algorithms</h3>
+          <p>Study fundamental algorithms, asymptotic analysis, and core data structures like trees, graphs, and hash tables.</p>
+          <span class="credits-badge">4 Credits</span>
+        </article>
+
+        <article class="course-card">
+          <h3>Cloud Computing</h3>
+          <p>Understand distributed cloud architectures, microservices, containerization with Docker, and cloud deployments.</p>
+          <span class="credits-badge">3 Credits</span>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Site Footer -->
+  <footer>
+    <p>&copy; 2026 Digital Nurture 5.0. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

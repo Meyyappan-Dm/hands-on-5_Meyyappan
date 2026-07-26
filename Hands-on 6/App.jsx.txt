@@ -1,0 +1,510 @@
+import React, { useState, useEffect } from 'react';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  NavLink,
+  useParams,
+  useNavigate
+} from 'react-router-dom';
+import {
+  configureStore,
+  createSlice
+} from '@reduxjs/toolkit';
+import {
+  Provider as ReduxProvider,
+  useDispatch,
+  useSelector
+} from 'react-redux';
+
+// ==========================================
+// TASK 3: REDUX TOOLKIT SETUP (Steps 86 & 87)
+// ==========================================
+
+// Step 87: Create enrollmentSlice using createSlice
+const enrollmentSlice = createSlice({
+  name: 'enrollment',
+  initialState: {
+    enrolledCourses: []
+  },
+  reducers: {
+    enroll: (state, action) => {
+      // Immer allows us to write 'mutating' logic safely inside createSlice
+      const exists = state.enrolledCourses.some(c => c.id === action.payload.id);
+      if (!exists) {
+        state.enrolledCourses.push(action.payload);
+      }
+    },
+    unenroll: (state, action) => {
+      state.enrolledCourses = state.enrolledCourses.filter(
+        c => c.id !== action.payload
+      );
+    }
+  }
+});
+
+export const { enroll, unenroll } = enrollmentSlice.actions;
+
+// Step 86: Create Redux store using configureStore
+export const store = configureStore({
+  reducer: {
+    enrollment: enrollmentSlice.reducer
+  }
+});
+
+
+// ==========================================
+// TASK 1: NAVIGATION COMPONENTS (Step 78)
+// ==========================================
+
+// Step 78 & 89: Header using NavLink and Redux useSelector
+function Header({ siteName }) {
+  // Step 89: Read enrolled courses from Redux store without prop drilling
+  const enrolledCourses = useSelector(state => state.enrollment.enrolledCourses);
+
+  return (
+    <header style={styles.header}>
+      <div style={styles.logo}>{siteName}</div>
+      <nav style={styles.nav}>
+        {/* Step 78: Using NavLink/Link instead of <a> tags to prevent full page reload */}
+        <NavLink to="/" style={({ isActive }) => isActive ? styles.activeNavLink : styles.navLink}>
+          Home
+        </NavLink>
+        <NavLink to="/courses" style={({ isActive }) => isActive ? styles.activeNavLink : styles.navLink}>
+          Courses
+        </NavLink>
+        <NavLink to="/profile" style={({ isActive }) => isActive ? styles.activeNavLink : styles.navLink}>
+          Profile
+        </NavLink>
+      </nav>
+      {/* Display dynamic count from Redux */}
+      <div style={styles.badge}>
+        Enrolled: {enrolledCourses.length}
+      </div>
+    </header>
+  );
+}
+
+function Footer() {
+  return (
+    <footer style={styles.footer}>
+      <p>&copy; {new Date().getFullYear()} Digital Nurture 5.0. All rights reserved.</p>
+    </footer>
+  );
+}
+
+
+// ==========================================
+// PAGES & ROUTE COMPONENTS (Task 1 & Task 2/3 Integration)
+// ==========================================
+
+// --- Home Page ---
+function HomePage() {
+  return (
+    <div style={styles.pageContainer}>
+      <h2>Welcome to Digital Nurture 5.0 Portal</h2>
+      <p>Explore our wide range of technical courses and manage your academic profile seamlessly.</p>
+      <Link to="/courses" style={{ ...styles.button, textDecoration: 'none', display: 'inline-block', marginTop: '1rem' }}>
+        Browse Available Courses
+      </Link>
+    </div>
+  );
+}
+
+// --- Courses List Page ---
+function CoursesPage() {
+  const [courses, setCourses] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/posts')
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load courses.');
+        return res.json();
+      })
+      .then((data) => {
+        const formatted = data.slice(0, 6).map((post, index) => ({
+          id: post.id,
+          name: post.title.slice(0, 22),
+          description: post.body,
+          code: `CS10${index + 1}`,
+          credits: 3 + (index % 2),
+          grade: 'A'
+        }));
+        setCourses(formatted);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, []);
+
+  const handleEnroll = (course) => {
+    // Step 88: Dispatch Redux enroll action
+    dispatch(enroll(course));
+    // Step 80: Navigate user to /profile automatically after enrolling
+    navigate('/profile');
+  };
+
+  const filtered = courses.filter(c =>
+    c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    c.code.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div style={styles.pageContainer}>
+      <h2>Available Courses</h2>
+      <input
+        type="text"
+        placeholder="Search by course name or code..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        style={styles.searchInput}
+      />
+
+      {loading && <p>Loading courses...</p>}
+      {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+
+      {!loading && !error && (
+        <div style={styles.grid}>
+          {filtered.map((course) => (
+            <div key={course.id} style={styles.card}>
+              <h3 style={styles.cardTitle}>{course.name}</h3>
+              <p style={styles.cardText}><strong>Code:</strong> {course.code}</p>
+              <p style={styles.cardText}><strong>Credits:</strong> {course.credits}</p>
+              
+              <div style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                {/* Step 79: Link to Course Detail page */}
+                <Link to={`/courses/${course.id}`} style={styles.secondaryButton}>
+                  View Details
+                </Link>
+                <button style={styles.button} onClick={() => handleEnroll(course)}>
+                  Enroll
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// --- Course Detail Page (Step 79) ---
+function CourseDetailPage() {
+  // Step 79: Read courseId from URL params using useParams hook
+  const { courseId } = useParams();
+  const [course, setCourse] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetch(`https://jsonplaceholder.typicode.com/posts/${courseId}`)
+      .then((res) => res.json())
+      .then((data) => {
+        setCourse({
+          id: data.id,
+          name: data.title,
+          description: data.body,
+          code: `CS10${data.id}`,
+          credits: 4,
+          instructor: 'Dr. Sarah Smith'
+        });
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, [courseId]);
+
+  if (loading) return <div style={styles.pageContainer}><p>Loading course details...</p></div>;
+  if (!course) return <div style={styles.pageContainer}><p>Course not found.</p></div>;
+
+  const handleEnrollAndNavigate = () => {
+    dispatch(enroll(course));
+    navigate('/profile');
+  };
+
+  return (
+    <div style={styles.pageContainer}>
+      <button onClick={() => navigate('/courses')} style={styles.backButton}>
+        &larr; Back to Courses
+      </button>
+
+      <div style={styles.detailCard}>
+        <h2>{course.name}</h2>
+        <p><strong>Course Code:</strong> {course.code}</p>
+        <p><strong>Credits:</strong> {course.credits}</p>
+        <p><strong>Instructor:</strong> {course.instructor}</p>
+        <hr style={styles.divider} />
+        <h4>Course Description:</h4>
+        <p style={{ lineHeight: '1.6', color: '#475569' }}>{course.description}</p>
+        
+        {/* Step 80: Enroll and navigate */}
+        <button style={{ ...styles.button, marginTop: '1.5rem' }} onClick={handleEnrollAndNavigate}>
+          Enroll in Course
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// --- Profile Page (Steps 84, 88 & 89) ---
+function ProfilePage() {
+  // Step 89: Read enrolled courses from Redux
+  const enrolledCourses = useSelector(state => state.enrollment.enrolledCourses);
+  const dispatch = useDispatch();
+
+  const [student, setStudent] = useState({
+    name: 'Jane Doe',
+    email: 'jane.doe@example.com',
+    semester: 'Semester 4'
+  });
+
+  const handleRemove = (id) => {
+    // Step 88: Dispatch unenroll action
+    dispatch(unenroll(id));
+  };
+
+  return (
+    <div style={styles.pageContainer}>
+      <h2>Student Profile</h2>
+      
+      <div style={styles.profileSection}>
+        <h3>Personal Details</h3>
+        <p><strong>Name:</strong> {student.name}</p>
+        <p><strong>Email:</strong> {student.email}</p>
+        <p><strong>Semester:</strong> {student.semester}</p>
+      </div>
+
+      <hr style={styles.divider} />
+
+      {/* Step 84 & 88: List enrolled courses with option to Un-enroll / Remove */}
+      <h3>Enrolled Courses ({enrolledCourses.length})</h3>
+      {enrolledCourses.length === 0 ? (
+        <p>You have not enrolled in any courses yet.</p>
+      ) : (
+        <div style={styles.enrolledList}>
+          {enrolledCourses.map((c) => (
+            <div key={c.id} style={styles.enrolledItem}>
+              <div>
+                <strong>{c.name}</strong> <span style={{ color: '#64748b' }}>({c.code})</span>
+              </div>
+              <button 
+                style={styles.dangerButton} 
+                onClick={() => handleRemove(c.id)}
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+// ==========================================
+// MAIN APP COMPONENT WITH ROUTING (Step 77)
+// ==========================================
+
+function AppContent() {
+  return (
+    <div style={styles.appContainer}>
+      <Header siteName="Course Portal" />
+      <main style={styles.main}>
+        {/* Step 77: Route Definitions */}
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/courses" element={<CoursesPage />} />
+          <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Routes>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+// Wrap whole app with Redux Provider & BrowserRouter (Steps 76 & 82)
+export default function App() {
+  return (
+    <ReduxProvider store={store}>
+      <BrowserRouter>
+        <AppContent />
+      </BrowserRouter>
+    </ReduxProvider>
+  );
+}
+
+
+// ==========================================
+// INLINE STYLES
+// ==========================================
+const styles = {
+  appContainer: {
+    fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif',
+    minHeight: '100vh',
+    display: 'flex',
+    flexDirection: 'column',
+    backgroundColor: '#f8fafc',
+    color: '#0f172a'
+  },
+  header: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#1e293b',
+    color: '#fff',
+    padding: '1rem 2rem'
+  },
+  logo: {
+    fontSize: '1.25rem',
+    fontWeight: 'bold'
+  },
+  nav: {
+    display: 'flex',
+    gap: '1.5rem'
+  },
+  navLink: {
+    color: '#94a3b8',
+    textDecoration: 'none',
+    fontWeight: '500'
+  },
+  activeNavLink: {
+    color: '#38bdf8',
+    textDecoration: 'none',
+    fontWeight: 'bold'
+  },
+  badge: {
+    backgroundColor: '#0284c7',
+    padding: '0.4rem 0.8rem',
+    borderRadius: '12px',
+    fontSize: '0.85rem',
+    fontWeight: '600'
+  },
+  main: {
+    flex: 1,
+    padding: '2rem',
+    maxWidth: '1000px',
+    width: '100%',
+    margin: '0 auto',
+    boxSizing: 'border-box'
+  },
+  pageContainer: {
+    backgroundColor: '#fff',
+    padding: '2rem',
+    borderRadius: '8px',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+  },
+  searchInput: {
+    width: '100%',
+    padding: '0.6rem',
+    marginBottom: '1.5rem',
+    borderRadius: '6px',
+    border: '1px solid #cbd5e1',
+    boxSizing: 'border-box'
+  },
+  grid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+    gap: '1.5rem'
+  },
+  card: {
+    border: '1px solid #e2e8f0',
+    borderRadius: '6px',
+    padding: '1.2rem',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    backgroundColor: '#fff'
+  },
+  cardTitle: {
+    marginTop: 0,
+    fontSize: '1.05rem',
+    textTransform: 'capitalize'
+  },
+  cardText: {
+    margin: '0.2rem 0',
+    color: '#475569',
+    fontSize: '0.9rem'
+  },
+  button: {
+    backgroundColor: '#0284c7',
+    color: '#fff',
+    border: 'none',
+    padding: '0.5rem 1rem',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    fontWeight: '600'
+  },
+  secondaryButton: {
+    backgroundColor: '#f1f5f9',
+    color: '#334155',
+    textDecoration: 'none',
+    padding: '0.5rem 0.8rem',
+    borderRadius: '4px',
+    fontSize: '0.85rem',
+    fontWeight: '600',
+    border: '1px solid #cbd5e1'
+  },
+  dangerButton: {
+    backgroundColor: '#ef4444',
+    color: '#fff',
+    border: 'none',
+    padding: '0.4rem 0.8rem',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    fontWeight: '600'
+  },
+  backButton: {
+    background: 'none',
+    border: 'none',
+    color: '#0284c7',
+    cursor: 'pointer',
+    fontSize: '0.95rem',
+    marginBottom: '1rem',
+    padding: 0
+  },
+  detailCard: {
+    marginTop: '1rem'
+  },
+  profileSection: {
+    margin: '1rem 0'
+  },
+  enrolledList: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.75rem',
+    marginTop: '1rem'
+  },
+  enrolledItem: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: '0.75rem 1rem',
+    border: '1px solid #e2e8f0',
+    borderRadius: '6px',
+    backgroundColor: '#f8fafc'
+  },
+  divider: {
+    margin: '1.5rem 0',
+    border: 'none',
+    borderTop: '1px solid #e2e8f0'
+  },
+  footer: {
+    textAlign: 'center',
+    padding: '1rem',
+    backgroundColor: '#1e293b',
+    color: '#94a3b8',
+    fontSize: '0.85rem'
+  }
+};

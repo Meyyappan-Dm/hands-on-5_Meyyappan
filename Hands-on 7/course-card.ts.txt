@@ -1,0 +1,31 @@
+import { Component, Input } from '@angular/core';
+
+@Component({
+  selector: 'app-course-card',
+  standalone: true,
+  template: `
+    <div class="card">
+      <h3 class="card-title">{{ name }}</h3>
+      <p><strong>Code:</strong> {{ code }}</p>
+      <p><strong>Credits:</strong> {{ credits }}</p>
+      <p><strong>Grade Target:</strong> {{ grade }}</p>
+    </div>
+  `,
+  styles: [`
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.2rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card-title { margin-top: 0; text-transform: capitalize; color: #0f172a; }
+    p { margin: 0.4rem 0; color: #475569; }
+  `]
+})
+export class CourseCardComponent {
+  @Input() name: string = '';
+  @Input() code: string = '';
+  @Input() credits: number = 0;
+  @Input() grade: string = '';
+}

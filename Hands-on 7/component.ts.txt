@@ -1,0 +1,32 @@
+import { Component } from '@angular/core';
+import { RouterModule } from '@angular/router';
+
+@Component({
+  selector: 'app-header',
+  standalone: true,
+  imports: [RouterModule],
+  template: `
+    <header class="header">
+      <div class="logo">Course Portal</div>
+      <nav class="nav">
+        <a [routerLink]="['/']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Courses</a>
+        <a [routerLink]="['/profile']" routerLinkActive="active">Profile</a>
+      </nav>
+    </header>
+  `,
+  styles: [`
+    .header {
+      display: flex;
+      justify: space-between;
+      align-items: center;
+      background-color: #1e293b;
+      color: #fff;
+      padding: 1rem 2rem;
+    }
+    .logo { font-size: 1.25rem; font-weight: bold; }
+    .nav { display: flex; gap: 1.5rem; }
+    .nav a { color: #94a3b8; text-decoration: none; font-weight: 500; }
+    .nav a.active { color: #38bdf8; font-weight: bold; }
+  `]
+})
+export class HeaderComponent {}

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal - Accessibility & ARIA</title>
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Step 137: CSS Variables Polyfill CDN for older browser compatibility -->
+  <script src="https://cdn.jsdelivr.net/npm/css-vars-ponyfill@2"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      cssVars({ watch: true });
+    });
+  </script>
+</head>
+<body>
+
+  <!--
+  ===========================================================================
+  LIGHTHOUSE ACCESSIBILITY AUDIT REPORT (Step 123)
+  ===========================================================================
+  Initial Score: 68/100
+  Flagged Issues:
+    1. Form elements do not have associated labels (Search input lacked <label>).
+    2. Heading elements are not in a sequentially-descending order (Skipped <h2> to <h4>).
+    3. Image elements do not have [alt] attributes.
+    4. Interactive elements are not keyboard accessible (Cards lacked tabindex and keydown handlers).
+    5. Background and foreground colors do not have a sufficient contrast ratio.
+
+  Target Score Post-Remediation: 100/100
+  ===========================================================================
+  -->
+
+  <!-- Site Header -->
+  <header>
+    <div class="site-title">Student Portal</div>
+    
+    <!-- Step 131: Expandable Hamburger Menu with ARIA states -->
+    <button 
+      class="hamburger-btn" 
+      aria-label="Toggle navigation menu" 
+      aria-expanded="false" 
+      aria-controls="main-nav"
+    >
+      <span aria-hidden="true">&#9776;</span>
+    </button>
+
+    <!-- Step 128: Navigation with aria-label and aria-current -->
+    <nav id="main-nav" aria-label="Main navigation">
+      <ul>
+        <li><a href="#home" aria-current="page">Home</a></li>
+        <li><a href="#courses">Courses</a></li>
+        <li><a href="#profile">Profile</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="hero" aria-labelledby="hero-title">
+      <!-- Step 126: Sequential Heading Hierarchy (h1) -->
+      <h1 id="hero-title">Welcome to the Student Portal</h1>
+      <p>Manage your academic courses, view course details, and track your progress accessible to everyone.</p>
+
+      <!-- Step 124: Image with descriptive alt attribute -->
+      <img 
+        src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60" 
+        alt="Group of diverse students working together on computers in a modern library" 
+        class="hero-img"
+      />
+    </section>
+
+    <!-- Courses Section -->
+    <section id="courses" aria-labelledby="courses-title">
+      <!-- Step 126: Sequential Heading Hierarchy (h2) -->
+      <h2 id="courses-title">Available Courses</h2>
+
+      <!-- Search Controls -->
+      <div class="search-container">
+        <!-- Step 125: Explicit <label> with 'for' matching 'id' -->
+        <label for="course-search-input" class="search-label">Search Courses:</label>
+        <input 
+          type="text" 
+          id="course-search-input" 
+          placeholder="e.g., Web Development or CS101" 
+          aria-describedby="results-count"
+        />
+      </div>
+
+      <!-- Step 130: Screen Reader Live Region for Search Results -->
+      <div 
+        id="results-count" 
+        role="status" 
+        aria-live="polite" 
+        class="results-count"
+      >
+        Loading courses...
+      </div>
+
+      <!-- Course Cards Container -->
+      <div class="course-grid">
+        <!-- Step 129: Keyboard Accessible Cards via JS injection or direct markup -->
+        <article 
+          class="course-card" 
+          tabindex="0" 
+          role="region" 
+          aria-label="Web Development Fundamentals course details"
+        >
+          <!-- Step 126: Sequential Heading Hierarchy (h3) -->
+          <h3>Web Development Fundamentals</h3>
+          <p><strong>Code:</strong> CS101</p>
+          <p><strong>Credits:</strong> 3</p>
+          <span class="credits-badge">Required</span>
+        </article>
+
+        <article 
+          class="course-card" 
+          tabindex="0" 
+          role="region" 
+          aria-label="Frontend Frameworks course details"
+        >
+          <h3>Frontend Frameworks</h3>
+          <p><strong>Code:</strong> CS102</p>
+          <p><strong>Credits:</strong> 4</p>
+          <span class="credits-badge">Required</span>
+        </article>
+
+        <article 
+          class="course-card" 
+          tabindex="0" 
+          role="region" 
+          aria-label="Database Systems course details"
+        >
+          <h3>Database Systems</h3>
+          <p><strong>Code:</strong> CS103</p>
+          <p><strong>Credits:</strong> 3</p>
+          <span class="credits-badge">Elective</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Profile Section -->
+    <section id="profile" aria-labelledby="profile-title">
+      <h2 id="profile-title">Student Profile Form</h2>
+      
+      <form class="profile-form" onSubmit="event.preventDefault();">
+        <!-- Step 125: Explicit labels for profile fields -->
+        <div class="form-group">
+          <label for="student-name">Full Name:</label>
+          <input type="text" id="student-name" required value="Jane Doe" />
+        </div>
+
+        <div class="form-group">
+          <label for="student-email">Email Address:</label>
+          <input type="email" id="student-email" required value="jane.doe@example.com" />
+        </div>
+
+        <button type="submit" class="btn-submit">Update Profile</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Digital Nurture 5.0. All rights reserved.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

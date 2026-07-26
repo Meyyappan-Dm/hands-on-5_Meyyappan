@@ -1,0 +1,33 @@
+import apiClient from './apiClient';
+
+// Step 139: Exported domain-specific API functions
+export const getAllCourses = async () => {
+  const posts = await apiClient.get('/posts?_limit=6');
+  // Format external payload to match local Course entity
+  return posts.map((post, index) => ({
+    id: post.id,
+    name: post.title.slice(0, 22),
+    description: post.body,
+    code: `CS10${index + 1}`,
+    credits: 3 + (index % 2)
+  }));
+};
+
+export const getCourseById = async (id) => {
+  const post = await apiClient.get(`/posts/${id}`);
+  return {
+    id: post.id,
+    name: post.title,
+    description: post.body,
+    code: `CS10${post.id}`,
+    credits: 4
+  };
+};
+
+export const enrollStudent = async (studentId, courseId) => {
+  return await apiClient.post('/posts', {
+    studentId,
+    courseId,
+    enrolledAt: new Date().toISOString()
+  });
+};

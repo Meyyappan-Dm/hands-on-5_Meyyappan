@@ -1,0 +1,25 @@
+<template>
+  <div class="page-container">
+    <h2>Welcome to the Vue 3 Course Portal</h2>
+    <p>Explore technical modules and manage your enrollments using modern Vue tooling.</p>
+    <RouterLink to="/courses" class="btn-link">View All Courses</RouterLink>
+  </div>
+</template>
+
+<script setup>
+import { RouterLink } from 'vue-router';
+</script>
+
+<style scoped>
+.page-container { background: #fff; padding: 2rem; border-radius: 8px; }
+.btn-link {
+  display: inline-block;
+  margin-top: 1rem;
+  background-color: #0284c7;
+  color: #fff;
+  text-decoration: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 4px;
+  font-weight: bold;
+}
+</style>

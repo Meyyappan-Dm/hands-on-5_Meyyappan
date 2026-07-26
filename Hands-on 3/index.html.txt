@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal - Dynamic Render</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header>
+    <div class="site-title">Student Portal</div>
+    <nav>
+      <ul>
+        <li><a href="#courses">Courses</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section id="courses">
+      <h2>Available Courses</h2>
+
+      <!-- Task 3 Controls: Search Input & Sort Button -->
+      <div class="controls">
+        <input 
+          type="text" 
+          id="search-input" 
+          placeholder="Search courses by name..."
+        />
+        <button id="sort-btn" class="btn-secondary">Sort by Credits (Desc)</button>
+      </div>
+
+      <!-- Task 2: Empty Grid Container for JS rendering -->
+      <div class="course-grid"></div>
+
+      <!-- Task 2: Dynamic Summary Paragraph -->
+      <p id="total-credits-summary" class="summary-text"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Digital Nurture 5.0. All rights reserved.</p>
+  </footer>
+
+  <!-- Include app.js with type="module" to enable ES6 imports -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
